@@ -1,46 +1,89 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="/theground-demo/">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="description" content="The Ground — système intégré de gestion (sport, résidence, restauration, séminaires).">
+  <meta name="theme-color" content="#006B83">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="pms_theground">
+  <meta name="apple-mobile-web-app-title" content="The Ground">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>pms_theground</title>
+  <title>The Ground</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #F3F7F8; }
+    #boot {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #006B83;
+      background: #F3F7F8; transition: opacity .3s ease;
+    }
+    #boot .mark {
+      width: 64px; height: 64px; border-radius: 16px; background: #006B83;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; letter-spacing: -1px;
+    }
+    #boot .mark span { color: #E94E1A; }
+    #boot .bar { width: 160px; height: 4px; border-radius: 4px; background: #DCE5E7; overflow: hidden; }
+    #boot .bar i { display: block; width: 40%; height: 100%; background: #E94E1A; animation: slide 1.1s infinite ease-in-out; }
+    @keyframes slide { 0% { transform: translateX(-100%);} 100% { transform: translateX(350%);} }
+    #boot small { color: #78898D; font-size: 12px; }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <!-- Écran de démarrage, retiré dès que Flutter a peint sa première frame -->
+  <div id="boot">
+    <div class="mark">T<span>G</span></div>
+    <div class="bar"><i></i></div>
+    <small>Chargement…</small>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script>
+    // ------------------------------------------------------------------
+    // Anti-cache : désenregistre tout ancien service worker et vide les
+    // caches. Sans cela, un navigateur ayant visité une version précédente
+    // peut rester bloqué sur un build obsolète (écran qui tourne en rond).
+    // ------------------------------------------------------------------
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        var had = regs.length > 0;
+        var jobs = regs.map(function (r) { return r.unregister(); });
+        if (window.caches && caches.keys) {
+          jobs.push(caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          }));
+        }
+        return Promise.all(jobs).then(function () {
+          // Un seul rechargement, uniquement si un SW existait vraiment.
+          if (had && !sessionStorage.getItem('sw-purged')) {
+            sessionStorage.setItem('sw-purged', '1');
+            location.reload();
+          }
+        });
+      }).catch(function () { /* sans conséquence */ });
+    })();
+
+    // Retire l'écran de démarrage dès la première frame Flutter.
+    window.addEventListener('flutter-first-frame', function () {
+      var b = document.getElementById('boot');
+      if (!b) return;
+      b.style.opacity = '0';
+      setTimeout(function () { b.remove(); }, 320);
+    });
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
