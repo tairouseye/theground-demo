@@ -1,4 +1,4 @@
 # The Ground — Démo web
 
-Démonstration (données fictives, sans backend) du système intégré The Ground.
-Code source privé : github.com/tairouseye/pms-theground
+Démo (données fictives, sans backend) du système intégré The Ground.
+Développé par GesPro — v0.3.0 · 2026-07-21
